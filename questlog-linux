@@ -25,7 +25,7 @@
 #   QL_FONT_FIX=0      leave Questlog's fonts as Wine's DirectWrite renders them (every weight alike)
 set -u
 
-QL_LINUX_VERSION=1.1.0
+QL_LINUX_VERSION=1.1.1
 APPID="${QL_APPID:-3393110}"
 GAME_EXE="${QL_GAME_EXE:-AION2.exe}"
 STEAM_DIR="${QL_STEAM_DIR:-$HOME/.local/share/Steam}"
@@ -257,7 +257,9 @@ check_compat() {
         echo "its installer could not be unpacked for the compatibility check"
         return 1
     fi
-    names=$(grep -aoE 'func\("[^"(]*pcap_[a-z_]+\(' "$tmp/app.asar" | grep -oE 'pcap_[a-z_]+\($' | tr -d '(' | sort -u)
+    # koffi declarations such as func(`int pcap_findalldevs(...)`); Questlog's bundler wrote them
+    # with double quotes up to 0.1.53 and with backticks since 0.1.54, so any JS quote is accepted
+    names=$(grep -aoE "func\\([\"'\`][^\"'\`(]*pcap_[a-z_]+\\(" "$tmp/app.asar" | grep -oE 'pcap_[a-z_]+\($' | tr -d '(' | sort -u)
     grep -aqF 'wpcap.dll' "$tmp/app.asar" && grep -aqF 'Npcap' "$tmp/app.asar" || missing="no Npcap wpcap.dll"
     rm -rf "$tmp"
     [ -n "$missing" ] && { echo "it no longer loads Npcap's wpcap.dll"; return 1; }
@@ -297,6 +299,11 @@ update_questlog() {
     yml=$(feed) || return 0
     want=$(printf '%s\n' "$yml" | feed_value version)
     [ -n "$want" ] && newer "$want" "$have" || return 0
+    # a newer questlog-linux may take versions the previous one turned down, so its list starts over
+    if [ "$(cat "$STATE_DIR/skip-versions-by" 2>/dev/null)" != "$QL_LINUX_VERSION" ]; then
+        rm -f "$STATE_DIR/skip-versions"
+        echo "$QL_LINUX_VERSION" > "$STATE_DIR/skip-versions-by"
+    fi
     if grep -qxF "$want" "$STATE_DIR/skip-versions" 2>/dev/null; then return 0; fi
     log "Questlog $want is available (installed: $have)"
     file=$(download_installer "$compat" "$yml") || return 0

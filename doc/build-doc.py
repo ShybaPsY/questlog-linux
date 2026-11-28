@@ -16,7 +16,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 OUT = sys.argv[1]
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 
 F = "/usr/share/fonts/liberation-sans-fonts/LiberationSans-"
 M = "/usr/share/fonts/liberation-mono-fonts/LiberationMono-"
@@ -324,9 +324,13 @@ story += [problem("4.8 Updates",
                   "At every game start, before Questlog starts, the launcher reads " + c("latest.yml") + ". For a newer "
                   "version it takes the installer Questlog's updater already left in " + c("@questlogdesktop-app-updater\\pending")
                   + " or downloads it, verifies the SHA-512, unpacks it with 7-Zip and checks that the new app still loads "
-                  + c("System32\\Npcap\\wpcap.dll") + " and calls only functions the bridge has. Then it runs the official "
+                  + c("System32\\Npcap\\wpcap.dll") + " and calls only functions the bridge has (read from its koffi "
+                  "declarations, which Questlog wrote with double quotes up to 0.1.53 and with backticks since 0.1.54; "
+                  "1.1.0 looked only for double quotes and turned every later version down). Then it runs the official "
                   "installer silently (" + c("/S --updated") + "). If the new version ends within 60 s, the previous "
-                  "installer (kept in the cache) goes back and that version is skipped. Questlog's own updater is left on and unchanged.",
+                  "installer (kept in the cache) goes back and that version is skipped. A version that fails the check is "
+                  "skipped too, and the list of skipped versions starts over once questlog-linux itself is updated. "
+                  "Questlog's own updater is left on and unchanged.",
                   ("Status", "Every step tested offline with fake and real installers; not yet with a real new release."))]
 story += [problem("4.9 Quitting without losing data",
                   "Ending Questlog from outside skips its own quit step.",

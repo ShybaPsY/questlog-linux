@@ -12,7 +12,7 @@
 set -eu
 cd "$(dirname "$(readlink -f "$0")")"
 
-VERSION=1.1.0
+VERSION=1.1.1
 USER_NAME=$(id -un)
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/questlog-linux"
 BIN="$HOME/.local/bin/questlog-linux"
